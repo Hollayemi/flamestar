@@ -29,6 +29,7 @@ export const primaryNav: NavItem[] = [
     label: "Insights",
     items: [
       { label: "Market Insight", href: "/market-insights", description: "Macroeconomic analysis and proprietary research" },
+      { label: "Stock Update", href: "/stock-update", description: "Prices and daily movement on the Nigerian Exchange" },
       { label: "Investor Relation", href: "/investor-relation", description: "Portfolio reporting, resources, and onboarding portals" },
     ],
   },
@@ -41,6 +42,7 @@ export const primaryNav: NavItem[] = [
 export const footerLinks: NavLink[] = [
   { label: "About Us", href: "/about" },
   { label: "Investment Strategy", href: "/strategy" },
+  { label: "Stock Update", href: "/stock-update" },
   { label: "Newsletter Archive", href: "/newsletters" },
   { label: "Contact Us", href: "/contact" },
   { label: "Terms & Conditions", href: "/terms" },

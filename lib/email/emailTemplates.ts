@@ -106,7 +106,7 @@ export const generateConsultationHTML = (data: ConsultationFormData): string => 
             </div>
             <div class="field">
               <div class="label">Investment Interest</div>
-              <div class="value">${data.investmentInterest}</div>
+              <div class="value">${data.investmentInterest || "Not specified"}</div>
             </div>
             <div class="field" style="border-bottom: none; padding-bottom: 0; margin-bottom: 0;">
               <div class="label">Message</div>
@@ -133,7 +133,7 @@ Received: ${new Date().toLocaleString("en-GB")}
 Name: ${data.name}
 Email: ${data.email}
 Phone: ${data.phone}
-Investment Interest: ${data.investmentInterest}
+Investment Interest: ${data.investmentInterest || "Not specified"}
 ${data.source ? `Source: ${data.source}\n` : ""}
 Message:
 ${data.message}

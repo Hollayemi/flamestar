@@ -34,3 +34,15 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Environment variables (new)
+
+| Variable | Used for |
+| --- | --- |
+| `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` | Google reCAPTCHA **v2 checkbox** site key (public). |
+| `RECAPTCHA_SECRET_KEY` | reCAPTCHA secret key (server only). If both reCAPTCHA keys are unset the check is skipped, so set both in production. |
+| `NGN_MARKET_API_KEY` | API key from [ngnmarket.com](https://docs.ngnmarket.com) for the `/stock-update` page. |
+| `NGN_MARKET_REVALIDATE_SECONDS` | Optional. Cache time for stock data (default `1200`). |
+| `NGN_MARKET_BASE_URL` | Optional. Override the API base URL. |
+
+Team bios live in `lib/team.ts`; each entry gets a page at `/about/team/<slug>`.

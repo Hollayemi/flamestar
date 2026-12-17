@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Image from "next/image";
+import { Recaptcha, recaptchaEnabled } from "@/components/ui/Recaptcha";
 
 export type NewsletterSignupProps = {
   title?: string;
@@ -16,9 +17,16 @@ export function NewsletterSignup({
 }: NewsletterSignupProps) {
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
+  const [recaptchaToken, setRecaptchaToken] = useState<string | null>(null);
+  const [recaptchaReset, setRecaptchaReset] = useState(0);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (recaptchaEnabled && !recaptchaToken) {
+      setStatus("error");
+      setErrorMessage("Please complete the “I'm not a robot” check.");
+      return;
+    }
     setStatus("submitting");
     setErrorMessage("");
 
@@ -27,6 +35,7 @@ export function NewsletterSignup({
 
     const payload = {
       formType: "newsletter",
+      recaptchaToken,
       formData: {
         name: formData.get("name"),
         email: formData.get("email"),
@@ -50,6 +59,10 @@ export function NewsletterSignup({
     } catch (error) {
       setStatus("error");
       setErrorMessage(error instanceof Error ? error.message : "Something went wrong. Please try again.");
+    } finally {
+      // Tokens are single-use, so every attempt needs a new one.
+      setRecaptchaToken(null);
+      setRecaptchaReset((n) => n + 1);
     }
   };
 
@@ -93,6 +106,8 @@ export function NewsletterSignup({
               />
             </label>
 
+            <Recaptcha onChange={setRecaptchaToken} resetKey={recaptchaReset} />
+
             {status === "error" && (
               <p className="text-xs text-red-300" role="alert">
                 {errorMessage}
@@ -102,7 +117,7 @@ export function NewsletterSignup({
             <button
               type="submit"
               disabled={status === "submitting"}
-              className="mt-10 rounded-xl bg-flame py-3.5 text-sm font-medium text-paper transition-colors hover:bg-flame-deep disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-4 rounded-xl bg-flame py-3.5 text-sm font-medium text-paper transition-colors hover:bg-flame-deep disabled:cursor-not-allowed disabled:opacity-60"
             >
               {status === "submitting" ? "Subscribing..." : status === "success" ? "Subscribed" : "Subscribe to Flamestar Market Pulse"}
             </button>

@@ -2,7 +2,7 @@ export interface ConsultationFormData {
   name: string;
   email: string;
   phone: string;
-  investmentInterest: string;
+  investmentInterest?: string;
   message: string;
   source?: string;
 }

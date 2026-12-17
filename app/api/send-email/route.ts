@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { transporter } from "@/lib/email/transporter";
+import { verifyRecaptcha } from "@/lib/recaptcha/verify";
 import { emailMapping, defaultSender } from "@/config/emailConfig";
 import { ConsultationFormData, NewsletterFormData, FormType } from "@/lib/email/types";
 import {
@@ -12,7 +13,7 @@ import {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { formType, formData } = body;
+    const { formType, formData, recaptchaToken } = body;
 
     if (!formType || !emailMapping[formType as FormType]) {
       return NextResponse.json({ error: "Invalid form type" }, { status: 400 });
@@ -21,6 +22,11 @@ export async function POST(request: NextRequest) {
     const validatedData = validateFormData(formType as FormType, formData);
     if (!validatedData.valid) {
       return NextResponse.json({ error: validatedData.error }, { status: 400 });
+    }
+
+    const captcha = await verifyRecaptcha(recaptchaToken);
+    if (!captcha.ok) {
+      return NextResponse.json({ error: captcha.error }, { status: captcha.status });
     }
 
     const config = emailMapping[formType as FormType];
@@ -49,7 +55,7 @@ export async function POST(request: NextRequest) {
 function validateFormData(formType: FormType, data: any) {
   switch (formType) {
     case "consultation":
-      if (!data.name || !data.email || !data.phone || !data.investmentInterest) {
+      if (!data.name || !data.email || !data.phone) {
         return { valid: false, error: "Missing required fields for consultation request" };
       }
       return { valid: true, data: data as ConsultationFormData };

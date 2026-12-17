@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { Recaptcha, recaptchaEnabled } from "./Recaptcha";
 
 const MESSAGE_LIMIT = 200;
 
@@ -32,9 +33,16 @@ export function ContactForm({
   const [agreed, setAgreed] = useState(false);
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
+  const [recaptchaToken, setRecaptchaToken] = useState<string | null>(null);
+  const [recaptchaReset, setRecaptchaReset] = useState(0);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (recaptchaEnabled && !recaptchaToken) {
+      setStatus("error");
+      setErrorMessage("Please complete the “I'm not a robot” check.");
+      return;
+    }
     setStatus("submitting");
     setErrorMessage("");
 
@@ -63,6 +71,7 @@ export function ContactForm({
     // Default submission to your API endpoint
     const payload = {
       formType: isConsultation ? "consultation" : "contact",
+      recaptchaToken,
       formData: {
         name: formData.get("name"),
         email: formData.get("email"),
@@ -102,6 +111,10 @@ export function ContactForm({
       const message = error instanceof Error ? error.message : "Something went wrong. Please try again.";
       setErrorMessage(message);
       onError?.(error instanceof Error ? error : new Error(message));
+    } finally {
+      // Tokens are single-use, so every attempt needs a new one.
+      setRecaptchaToken(null);
+      setRecaptchaReset((n) => n + 1);
     }
   };
 
@@ -194,6 +207,8 @@ export function ContactForm({
           .
         </span>
       </label>
+
+      <Recaptcha onChange={setRecaptchaToken} resetKey={recaptchaReset} />
 
       {status === "error" && (
         <p className="text-sm text-red-600" role="alert">
